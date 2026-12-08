@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>תוכנית אימון – אלעד</title>
+<style>
+:root{--bg:#fff;--fg:#111;--card:#f1f3f6;--acc:#0b57d0;--accfg:#fff;--mut:#444;--done:#d7f0dc;--bd:#c5cad3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#fff;--card:#1b1d22;--acc:#8ab4f8;--accfg:#000;--mut:#ccc;--done:#17331f;--bd:#3a3e47}}
+:root[data-theme="dark"]{--bg:#000;--fg:#fff;--card:#1b1d22;--acc:#8ab4f8;--accfg:#000;--mut:#ccc;--done:#17331f;--bd:#3a3e47}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:var(--fs,22px);line-height:1.5;padding:12px}
+h1{font-size:1.3em;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:.8em;margin:0 0 10px}
+.bar{display:flex;gap:8px;margin:8px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+button{font:inherit;font-weight:700;border:2px solid var(--acc);background:transparent;color:var(--acc);border-radius:12px;padding:12px 8px;cursor:pointer}
+button.on{background:var(--acc);color:var(--accfg)}
+.bar button{flex:1;padding:8px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 14px}
+.card.done{background:var(--done)}
+.t{font-weight:800;font-size:1.1em;margin:0 0 4px}
+.m{display:inline-block;background:var(--acc);color:var(--accfg);font-weight:800;border-radius:10px;padding:2px 12px;margin:2px 0 8px}
+.c{margin:6px 0}
+.sb{border-top:2px dashed var(--bd);padding-top:8px;margin-top:8px}
+.sb b{font-size:1.05em}
+a{color:var(--acc);font-weight:700}
+.dn{margin-top:8px;width:100%}
+.rs{margin-top:8px;width:100%}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:10px}
+body{padding-bottom:150px}
+#tbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:3px solid var(--acc);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));text-align:center;z-index:5}
+#tbar[hidden]{display:none}
+#tt{display:block;font-size:2em;font-weight:800;line-height:1.1}
+#tbar .row{display:flex;gap:6px;margin-top:6px}
+#tbar button{flex:1;padding:8px 2px}
+.w{display:block;width:100%;font:inherit;font-weight:700;margin-top:8px;padding:10px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg)}
+</style>
+</head>
+<body>
+<h1>תוכנית אימון אישית</h1>
+<p class="sub">אלעד גוב ארי · מאמן: מושיקו בכר · יעד: חיזוק הגוף, אנרגיה ותוכנית מסודרת</p>
+<div class="bar"><button id="minus">א−</button><button id="plus">א+</button></div>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<div id="tbar" hidden><span id="tt"></span><div class="row"><button data-s="30">30</button><button data-s="60">60</button><button data-s="90">90</button><button data-s="120">120</button><button data-s="0">✕</button></div></div>
+<script>
+var Y="https://www.youtube.com/results?search_query=";
+var D={
+w:["חימום (לפני כל אימון)",[
+["הליכה/ריצה קלה על הליכון","1 × 10 דק׳","הליכון, אופניים או אליפטיקל","",""],
+["Book open","1 × 8 לכל צד","פותח גב עליון וכתפיים. ברכיים צמודות לרצפה, העיניים עוקבות אחרי היד","book open exercise"],
+["The world’s greatest stretch","1 × 5 לכל צד","פותח ירכיים, גב וכתפיים. לסובב את בית החזה לתקרה ולנשום עמוק","worlds greatest stretch"],
+["Cat cow","1 × 8-10","תנועה איטית, חוליה אחרי חוליה, לשחרר את הגב","cat cow exercise"],
+["רוטציה לטרלית בכתף עם גומיה","2 × 12-15 לכל יד","גומיה קלה (על הקיר בחדר). מרפק צמוד למותן, לפתוח את האמה החוצה לאט ובשליטה","cable external rotation shoulder band"],
+["פייס-פול עם גומיה (רוטציה חיצונית + לחיצה)","2 × 12-15","לאט ומבוקר, שכמות אחורה ולמטה. כאב בכתף – להקטין טווח ולא לעבוד דרך כאב","band face pull external rotation press"]]],
+a:["אימון A – חזה, כתפיים ויד אחורית",[
+["לחיצת חזה במכונה בשכיבה","4 × 8-10","שכמות צמודות לספסל, מרפקים בזווית כ-45° מהגוף, לא לרדת מאחורי קו הגוף. כאב בכתף = לעצור ולהוריד משקל","machine chest press"],
+["לחיצת חזה בשיפוע חיובי עם משקולות יד","3 × 8-10","ספסל 30-45°. שכמות אחורה ולמטה, לרדת בשליטה עד קו החזה העליון ולדחוף. כאב בכתף – לקצר את הטווח למטה","incline dumbbell press"],
+["פרפר בכבל קרוס","3 × 12-15","גלגלות בגובה הכתף. מרפקים מעט כפופים וקבועים, לחבק קדימה ולקרב ידיים מול החזה. לחזור לאט, בלי כאב בכתף","cable crossover fly"],
+["ארנולד פרס בישיבה עם משקולות","3 × 8-10","ספסל זקוף, גב צמוד. מתחילים עם כפות הידיים לפנים ומסובבים החוצה תוך כדי לחיצה. לא לנעול מרפקים","seated arnold press"],
+["סופר סט: הרחקות + הרמות קדמיות","2 סטים",
+"",null,[["הרחקת כתפיים","10 חזרות","עד גובה אוזניים","dumbbell lateral raise"],["הרמות קדמיות (כפיפת כתף)","10 חזרות","עד גובה עיניים","dumbbell front raise"]]],
+["פייס-פול בכבל","3 × 12-15","חבל בגובה הפנים. מרפקים גבוהים, למשוך לכיוון הפנים ולסובב כתפיים החוצה, להחזיק שנייה בסוף","cable face pull"],
+["פשיטת מרפק בפולי עליון","4 × 10-12","חבל או מוט קצר. מרפקים צמודים לגוף ולא זזים, ליישר עד הסוף ולחזור לאט","triceps pushdown"],
+["סיום – סופר סט: בטן וגב","3 סטים","",null,[["א. בטן בתלייה על מוט המתח","10-15","","hanging knee raise"],["ב. פשיטות גב בכיסא רומי","12-15","","back extension roman chair"]]],
+["אירובי בסוף","15-20 דק׳","3 דק׳ הליכה מהירה, ואז ריצה בקצב נוח שאפשר לדבר תוך כדי. 2-3 דק׳ הליכה לסיום",""]]],
+b:["אימון B – רגליים, גב ויד קדמית",[
+["לחיצת רגליים במכונה","4 × 8-12","כפות רגליים ברוחב אגן, ירידה עד 90°, גב תחתון צמוד למשענת. סט ראשון משקל בינוני, ואז להעלות בכל סט","leg press"],
+["Bulgarian split squat","3 × 8-10 לכל רגל","רגל אחורית על ספסל, משקולות יד בצדדים. ירידה מבוקרת, ברך קדמית בקו האצבעות, דחיפה דרך העקב","bulgarian split squat"],
+["כפיפת ברך במכונה","3 × 10-12","תנועה מבוקרת, עצירה של שנייה בכיווץ וירידה איטית","leg curl machine"],
+["משיכות גב בפולי עליון","4 × 8-12","שכמות למטה ואחורה לפני המשיכה, מושכים לחזה ולא מאחורי הראש. להעלות משקל בהדרגה (הגב חלש יחסית)","lat pulldown"],
+["חתירה בישיבה במכונה","3 × 10-12","חזה צמוד לריפוד, גב זקוף. מקרבים שכמות לפני שמושכים, עצירה של שנייה בסוף וחזרה איטית","seated row machine"],
+["פול אובר בשכיבה עם משקולת יד","3 × 10-12","משקולת אחת בשתי הידיים מעל החזה. מרפקים מעט כפופים וקבועים, להוריד לאט מאחורי הראש עד מתיחה נוחה. בלי לקשת את הגב; כאב בכתף – לעצור","dumbbell pullover"],
+["כפיפת מרפק במוט בהישענות על ספסל","3 × 8-12","שכיבה צמודה לריפוד, ירידה איטית עד כמעט יישור מלא, בלי להרים מרפקים מהריפוד","preacher curl"],
+["סיום – סופר סט: בטן וגב","3 סטים","",null,[["א. Dead bug","8-10 לכל צד","גב תחתון צמוד לרצפה כל הזמן. יד ורגל נגדיות מתרחקות לאט, נשיפה בזמן ההרחקה","dead bug exercise"],["ב. פשיטות גב בכיסא רומי","12-15","ידיים על החזה, ירידה מבוקרת ועלייה עד קו ישר (לא מעבר), להחזיק 2 שניות. כשקל – להוסיף פלטה","back extension roman chair"]]],
+["אירובי בסוף","15 דק׳","ריצה קלה ורגועה בלבד. אם הרגליים עייפות מאוד – אופניים או אליפטיקל",""]]],
+f:["Full Body – סופר סטים",[
+["סופר סט 1","4 סטים","",null,[["א. גובלט סקוואט עם קטלבל","10-12","קטלבל צמוד לחזה, רגליים מעט רחבות מהאגן. גב זקוף, ברכיים בקו האצבעות, דוחפים דרך העקבים","goblet squat"],["ב. מתח","עד חזרה אחת לפני כשל","קודם להוריד ולקרב שכמות, ורק אז למשוך. ירידה איטית. בגלל הכאבים בכתף לא למשוך דרך כאב; אם קשה – גומייה לעזרה","pull up"]]],
+["סופר סט 2","3 סטים","",null,[["א. לחיצת חזה במכונה בשכיבה","8-10","שכמות צמודות לספסל, מרפקים כ-45° מהגוף. כאב בכתף = לעצור ולהוריד משקל","machine chest press"],["ב. חתירה בישיבה במכונה","10-12","חזה צמוד לריפוד, גב זקוף. מקרבים שכמות לפני המשיכה, עצירה של שנייה בסוף","seated row machine"]]],
+["טריפל סט 3 (שלושה ברצף)","3 סטים","",null,[["א. כפיפת ברך במכונה","10-12","תנועה מבוקרת, עצירה של שנייה בכיווץ","leg curl machine"],["ב. הרחקת כתפיים עם משקולות","12-15","משקל קל, מרפקים מעט כפופים, עד גובה הכתף וירידה איטית. בלי תנופה","dumbbell lateral raise"],["ג. שכיבות סמיכה","עד 2 חזרות לפני כשל","גוף ישר כמו קרש, בטן מכווצת, מרפקים כ-45°, ירידה איטית. כאב בכתף – בשיפוע עם ידיים על ספסל","push up form"]]],
+["סופר סט 4","3 סטים","",null,[["א. כפיפת מרפק פטישים","10-12","אחיזה ניטרלית, מרפקים צמודים לגוף, בלי תנופה, ירידה איטית","hammer curl"],["ב. פשיטת מרפק מעל הראש","10-12","בישיבה עם גב צמוד, משקולת בשתי הידיים. מרפקים קדימה, להוריד מאחורי הראש ולפשוט עד הסוף. אם מרגיש בכתף – פשיטה בהטיית גב בפולי","overhead dumbbell triceps extension"]]],
+["סופר סט 5","3 סטים","",null,[["א. פשיטות גב בכיסא רומי","12-15","ידיים על החזה, ירידה מבוקרת ועלייה עד קו ישר, להחזיק 2 שניות","back extension roman chair"],["ב. פלאנק צידי","30-45 שנ׳ לכל צד","מרפק מתחת לכתף, גוף בקו ישר, האגן לא צונח. אם קשה – על הברכיים","side plank"]]],
+["אירובי אינטרוולים","25-30 דק׳","3 דק׳ הליכה מהירה, ואז 7-9 סבבים: דקה ריצה + 2 דק׳ הליכה מהירה / ריצה קלה. 2-3 דק׳ הליכה לסיום",""]]]
+};
+var names={w:"חימום",a:"אימון A",b:"אימון B",f:"Full Body"};
+var tabs=document.getElementById("tabs"),list=document.getElementById("list");
+function dl(q){return q?'<a href="'+Y+encodeURIComponent(q)+'" target="_blank" rel="noopener">▶ הדגמה</a>':""}
+var W={},ST={d:"",s:{}},NW=/dead bug|back extension|hanging|side plank|push up|pull up/,cur="w";
+function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+try{W=JSON.parse(localStorage.getItem("wt1")||"{}")}catch(x){W={}}
+try{ST=JSON.parse(localStorage.getItem("st1")||"{}")}catch(x){ST={}}
+if(!ST||ST.d!==today()||!ST.s)ST={d:today(),s:{}};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function wi(id){return '<input class="w" data-id="'+id+'" inputmode="decimal" placeholder="המשקל שלי (ק״ג)" aria-label="המשקל שלי" value="'+esc(W[id]||"")+'">'}
+function nsets(m){var r=/^(\d+)\s*(×|סטים)/.exec(m);return r?+r[1]:1}
+function show(k,keep){
+ cur=k;Array.prototype.forEach.call(tabs.children,function(b){b.className=b.dataset.k===k?"on":""});
+ var h="";
+ D[k][1].forEach(function(e,i){
+  var id=k+"-"+i,n=nsets(e[1]),all=true,sh="";
+  for(var q=0;q<n;q++){var sid=id+"|"+q,on=!!ST.s[sid];if(!on)all=false;var l=n>1?"סט "+(q+1):"סיימתי";sh+='<button class="st'+(on?' on':'')+'" data-id="'+sid+'" data-l="'+l+'">'+l+(on?' ✓':'')+'</button>'}
+  h+='<div class="card'+(all?' done':'')+'"><p class="t">'+e[0]+'</p><span class="m">'+e[1]+'</span>';
+  if(e[2])h+='<p class="c">'+e[2]+'</p>';
+  if(e[3])h+='<p class="c">'+dl(e[3])+'</p>'+((k==="w"||NW.test(e[3]))?"":wi(id));
+  (e[4]||[]).forEach(function(s,j){h+='<div class="sb"><b>'+s[0]+'</b> – '+s[1]+(s[2]?'<p class="c">'+s[2]+'</p>':'')+'<p class="c">'+dl(s[3])+'</p>'+(NW.test(s[3])?"":wi(id+"-"+j))+'</div>'});
+  h+='<div class="sets">'+sh+'</div>';
+  if(e[3]||e[4])h+='<button class="rs">⏱ התחל מנוחה</button>';
+  h+='</div>';
+ });
+ list.innerHTML=h;if(!keep)window.scrollTo(0,0);
+}
+Object.keys(names).forEach(function(k){var b=document.createElement("button");b.dataset.k=k;b.textContent=names[k];b.onclick=function(){show(k)};tabs.appendChild(b)});
+var DB=null,UID=null,loaded=false,dirtyW={},stDirty=0,t1=null;
+function lsSave(){try{localStorage.setItem("wt1",JSON.stringify(W));localStorage.setItem("st1",JSON.stringify(ST))}catch(x){}}
+function flush(){
+ if(!DB||!loaded)return;
+ var col=DB.collection("data/users/"+UID),ids=Object.keys(dirtyW);dirtyW={};
+ ids.forEach(function(k){col.doc("w_"+k).set({v:W[k]||""}).catch(function(){dirtyW[k]=1})});
+ if(stDirty){stDirty=0;col.doc("today").set({d:ST.d,s:ST.s}).catch(function(){stDirty=1})}
+}
+function sched(){lsSave();clearTimeout(t1);t1=setTimeout(flush,700)}
+list.addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest(".st"):null;if(!b)return;
+ var id=b.dataset.id,on=!ST.s[id];if(on)ST.s[id]=1;else delete ST.s[id];
+ stDirty=1;b.classList.toggle("on",on);b.textContent=b.dataset.l+(on?" ✓":"");
+ var c=b.closest(".card");c.classList.toggle("done",!c.querySelector(".st:not(.on)"));sched();
+});
+list.addEventListener("input",function(e){var t=e.target;if(t.className==="w"){W[t.dataset.id]=t.value;dirtyW[t.dataset.id]=1;sched()}});
+document.addEventListener("visibilitychange",function(){if(document.hidden){lsSave();flush()}});
+(async function(){try{
+ var u=await claude.use("user"),db=await claude.use("db");if(!u||!db)return;
+ var uid=await u.id(),col=db.collection("data/users/"+uid),snap=await col.get(),R={};
+ snap.docs.forEach(function(d){var n=d.id,x=d.data()||{};
+  if(n.indexOf("w_")===0){var k=n.slice(2);R[k]=1;if(!dirtyW[k])W[k]=String(x.v==null?"":x.v)}
+  else if(n==="today"&&x.d===today()&&x.s){Object.keys(x.s).forEach(function(q){ST.s[q]=1})}
+ });
+ Object.keys(W).forEach(function(k){if(W[k]&&!R[k])dirtyW[k]=1});
+ if(Object.keys(ST.s).length)stDirty=1;
+ DB=db;UID=uid;loaded=true;lsSave();
+ if(!document.activeElement||document.activeElement.className!=="w")show(cur,true);
+ flush();
+}catch(x){}})();
+var dur=60,left=0,iv=null,ac=null,tbar=document.getElementById("tbar"),tt=document.getElementById("tt");
+function beep(){try{var o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start();setTimeout(function(){o.stop()},700)}catch(x){}try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(x){}}
+function draw(){tt.textContent=left>0?"מנוחה: "+left+" שנ׳":"המנוחה נגמרה ✓"}
+function startT(n){if(n)dur=n;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(x){}clearInterval(iv);left=dur;tbar.hidden=false;draw();iv=setInterval(function(){left--;if(left<=0){clearInterval(iv);left=0;beep()}draw()},1000)}
+list.addEventListener("click",function(e){if(e.target.className==="rs")startT()});
+tbar.addEventListener("click",function(e){var s=e.target.dataset.s;if(s===undefined)return;if(s==="0"){clearInterval(iv);tbar.hidden=true}else startT(+s)});
+var fs=22;function setFs(n){fs=Math.max(16,Math.min(36,n));document.body.style.setProperty("--fs",fs+"px")}
+document.getElementById("plus").onclick=function(){setFs(fs+2)};
+document.getElementById("minus").onclick=function(){setFs(fs-2)};
+show("w");
+</script>
+</body>
+</html>
