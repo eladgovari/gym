@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>תוכנית אימון – אלעד</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="theme-color" content="#0b57d0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="אימון">
 <style>
 :root{--bg:#fff;--fg:#111;--card:#f1f3f6;--acc:#0b57d0;--accfg:#fff;--mut:#444;--done:#d7f0dc;--bd:#c5cad3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--fg:#fff;--card:#1b1d22;--acc:#8ab4f8;--accfg:#000;--mut:#ccc;--done:#17331f;--bd:#3a3e47}}
@@ -87,13 +94,14 @@ f:["Full Body – סופר סטים",[
 var names={w:"חימום",a:"אימון A",b:"אימון B",f:"Full Body"};
 var tabs=document.getElementById("tabs"),list=document.getElementById("list");
 function dl(q){return q?'<a href="'+Y+encodeURIComponent(q)+'" target="_blank" rel="noopener">▶ הדגמה</a>':""}
+var DEFW={"a-0":"27.5","a-1":"15","a-2":"4","a-3":"8","a-4-0":"5","a-4-1":"5","a-5":"7","a-6":"9","f-1-0":"27.5","f-2-1":"5"};
 var W={},ST={d:"",s:{}},NW=/dead bug|back extension|hanging|side plank|push up|pull up/,cur="w";
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 try{W=JSON.parse(localStorage.getItem("wt1")||"{}")}catch(x){W={}}
 try{ST=JSON.parse(localStorage.getItem("st1")||"{}")}catch(x){ST={}}
 if(!ST||ST.d!==today()||!ST.s)ST={d:today(),s:{}};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function wi(id){return '<input class="w" data-id="'+id+'" inputmode="decimal" placeholder="המשקל שלי (ק״ג)" aria-label="המשקל שלי" value="'+esc(W[id]||"")+'">'}
+function wi(id){return '<input class="w" data-id="'+id+'" inputmode="decimal" placeholder="המשקל שלי (ק״ג)" aria-label="המשקל שלי" value="'+esc(W[id]!=null&&W[id]!==""?W[id]:(DEFW[id]||""))+'">'}
 function nsets(m){var r=/^(\d+)\s*(×|סטים)/.exec(m);return r?+r[1]:1}
 function show(k,keep){
  cur=k;Array.prototype.forEach.call(tabs.children,function(b){b.className=b.dataset.k===k?"on":""});
