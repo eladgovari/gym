@@ -43,6 +43,7 @@ body{padding-bottom:150px}
 #tbar .row{display:flex;gap:6px;margin-top:6px}
 #tbar button{flex:1;padding:8px 2px}
 .w{display:block;width:100%;font:inherit;font-weight:700;margin-top:8px;padding:10px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg)}
+.wr{display:flex;gap:8px;align-items:flex-end;margin-top:8px}.wl{flex:1;font-weight:700;font-size:.9em;color:var(--mut)}.wl .w{margin-top:4px}.sv{padding:10px 16px}.sv.ok{background:var(--acc);color:var(--accfg)}
 </style>
 </head>
 <body>
@@ -101,7 +102,7 @@ try{W=JSON.parse(localStorage.getItem("wt1")||"{}")}catch(x){W={}}
 try{ST=JSON.parse(localStorage.getItem("st1")||"{}")}catch(x){ST={}}
 if(!ST||ST.d!==today()||!ST.s)ST={d:today(),s:{}};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function wi(id){return '<input class="w" data-id="'+id+'" inputmode="decimal" placeholder="המשקל שלי (ק״ג)" aria-label="המשקל שלי" value="'+esc(W[id]!=null&&W[id]!==""?W[id]:(DEFW[id]||""))+'">'}
+function wi(id){var v=W[id]!=null&&W[id]!==""?W[id]:(DEFW[id]||"");return '<div class="wr"><label class="wl">משקל (ק״ג)<input class="w" data-id="'+id+'" inputmode="decimal" placeholder="המשקל שלי (ק״ג)" aria-label="משקל" value="'+esc(v)+'"></label><button type="button" class="sv" data-id="'+id+'">שמור</button></div>'}
 function nsets(m){var r=/^(\d+)\s*(×|סטים)/.exec(m);return r?+r[1]:1}
 function show(k,keep){
  cur=k;Array.prototype.forEach.call(tabs.children,function(b){b.className=b.dataset.k===k?"on":""});
@@ -136,6 +137,7 @@ list.addEventListener("click",function(e){
  var c=b.closest(".card");c.classList.toggle("done",!c.querySelector(".st:not(.on)"));sched();
 });
 list.addEventListener("input",function(e){var t=e.target;if(t.className==="w"){W[t.dataset.id]=t.value;dirtyW[t.dataset.id]=1;sched()}});
+list.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".sv"):null;if(!b)return;var inp=b.parentNode.querySelector(".w"),id=b.dataset.id;W[id]=inp.value;dirtyW[id]=1;lsSave();flush();b.textContent="נשמר ✓";b.classList.add("ok");setTimeout(function(){b.textContent="שמור";b.classList.remove("ok")},1500)});
 document.addEventListener("visibilitychange",function(){if(document.hidden){lsSave();flush()}});
 (async function(){try{
  var u=await claude.use("user"),db=await claude.use("db");if(!u||!db)return;
